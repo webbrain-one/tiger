@@ -128,3 +128,10 @@ class RQVAE(nn.Module):
             embs_norm=embs_norm,
             p_unique_ids=p_unique_ids,
         )
+
+    def initialize_codebooks(self, x: Tensor) -> None:
+        res = self.encode(x)
+        for codebook in self.codebooks:
+            codebook._kmeans_init(res)
+            idx = torch.cdist(res, codebook.embedding.weight).argmin(dim=-1)
+            res = res - codebook.get_item_embeddings(idx)
